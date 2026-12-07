@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CBI量表</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="hamd.css">
+  <link rel="stylesheet" href="cbi.css">
+  <script src="xlsx.js" defer></script>
+  <script src="vendor/pdf-lib.min.js" defer></script>
+  <script src="cbi-form.js" defer></script>
+  <script src="cbi.js" defer></script>
+  <script src="email-send.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <a class="back-link" href="Psqi.html">← 返回 PSQI量表</a>
+      <div class="eyebrow">CBI · COPENHAGEN BURNOUT INVENTORY</div>
+      <h1>CBI量表</h1>
+      <div class="hero-stats"><span id="cbi-progress">已填 0 / 24 題</span></div>
+    </header>
+    <main class="cbi-layout">
+      <form id="cbi-form" class="card cbi-card">
+        <h2>日期與患者編號</h2>
+        <div class="identity-grid">
+          <label class="field">Date <input name="date" type="date" required></label>
+          <label class="field">患者編號（選填）<input name="patientId" type="text" maxlength="100"></label>
+          <div class="field cbi-visit-field">
+            <span>填寫次數（選填）</span>
+            <div class="visit-picker" role="group" aria-label="填寫次數，選填">
+              <button class="visit-button" type="button" data-cbi-visit="1" aria-pressed="false">1</button>
+              <button class="visit-button" type="button" data-cbi-visit="2" aria-pressed="false">2</button>
+              <button class="visit-button" type="button" data-cbi-visit="3" aria-pressed="false">3</button>
+              <button class="visit-button" type="button" data-cbi-visit="4" aria-pressed="false">4</button>
+              <button class="visit-button" type="button" data-cbi-visit="5" aria-pressed="false">5</button>
+            </div>
+            <input name="visitNumber" type="hidden" value="">
+          </div>
+        </div>
+        <p class="cbi-help">目前沿用先前版本的 24 題與 0–96 分計算；這不是標準 CBI 題目或計分方式。</p>
+        <div id="cbi-questions"></div>
+        <div class="hamd-actions">
+          <button class="button primary" type="submit" id="cbi-calculate">計算分數並記錄</button>
+          <button class="button secondary" type="reset">清除填答</button>
+        </div>
+        <p id="cbi-feedback" class="save-feedback" role="status" aria-live="polite"></p>
+      </form>
+      <aside class="card cbi-result" id="cbi-result" aria-live="polite" hidden>
+        <div class="result-heading"><span class="badge">計算結果</span><span>CBI</span></div>
+        <div class="total"><strong id="cbi-total">—</strong><span>/ 96 分</span></div>
+        <p>此為目前 24 題的分數，不代表標準 CBI 分數。</p>
+      </aside>
+    </main>
+    <section class="card records-card" aria-labelledby="cbi-records-title">
+      <div class="records-head">
+        <div><h2 id="cbi-records-title">已儲存 CBI 紀錄：<span id="cbi-count">0</span> 筆</h2><p>每筆紀錄可回看、輸出 PDF 或刪除。</p></div>
+        <button class="button primary" type="button" id="mail-send-btn" disabled>寄送至信箱</button>
+      </div>
+      <p id="mail-send-status" class="record-status" role="status" aria-live="polite" hidden></p>
+      <p id="cbi-record-status" class="record-status" role="status" aria-live="polite"></p>
+      <div id="cbi-record-list" class="record-list"></div>
+    </section>
+    <footer>中國醫藥大學北港附設醫院 穿戴式科技與高齡醫學實驗室</footer>
+  </div>
+  <dialog id="mail-send-dialog" class="mail-send-dialog" aria-labelledby="mail-send-title">
+    <form id="mail-send-form">
+      <h2 id="mail-send-title">寄送量表資料</h2>
+      <p>每次寄送請填寫收件 Email。資料會以 Excel 與 PDF 附件寄出。</p>
+      <label for="mail-recipient">收件 Email</label>
+      <input id="mail-recipient" type="email" autocomplete="off" required>
+      <p id="mail-send-error" class="record-status" role="alert"></p>
+      <div class="mail-send-actions">
+        <button class="button secondary" type="button" id="mail-send-cancel">取消</button>
+        <button class="button primary" type="submit" id="mail-send-submit">確認寄送</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
