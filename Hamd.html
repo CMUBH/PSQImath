@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="漢彌頓憂鬱量表的 21 項訪談評分、紀錄與 Excel 匯出。">
+  <title>HAMD量表</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="hamd.css">
+  <script src="xlsx.js" defer></script>
+  <script src="vendor/pdf-lib.min.js" defer></script>
+  <script src="intake-form-template.js" defer></script>
+  <script src="intake-form.js" defer></script>
+  <script src="psqi-form-template.js" defer></script>
+  <script src="psqi-form.js" defer></script>
+  <script src="hamd-form-template.js" defer></script>
+  <script src="hamd-form.js" defer></script>
+  <script src="form-helpers.js" defer></script>
+  <script src="hamd.js" defer></script>
+  <script src="email-send.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <nav class="hamd-hero-nav" aria-label="量表導覽">
+        <a class="back-link" href="Psqi.html">← 返回 PSQI量表</a>
+        <a class="hero-link" href="CBI.html">CBI量表 →</a>
+      </nav>
+      <div class="eyebrow">HAMD · HAMILTON DEPRESSION RATING SCALE</div>
+      <h1>HAMD量表</h1>
+      <div class="hero-stats"><span id="progress">已填 0 / 21 題</span></div>
+    </header>
+
+    <main class="hamd-layout">
+      <form id="hamd-form" class="card hamd-card" novalidate>
+        <section class="hamd-identity">
+          <h2>日期與患者編號</h2>
+          <div class="identity-grid grouped-identity">
+            <label class="field">Date <input name="date" type="date" required></label>
+            <div class="field patient-field">
+              <label for="hamd-patient-id">患者編號（選填）</label>
+              <input id="hamd-patient-id" name="patientId" type="text" maxlength="100" aria-label="患者編號">
+            </div>
+              <div class="visit-study-row"><div class="visit-picker" role="group" aria-label="填答次別，選填">
+                <span>填寫次數(選填)</span>
+                <button class="visit-button" id="hamd-visit-1" type="button" aria-label="第 1 次，前測" aria-pressed="false">1</button>
+                <button class="visit-button" id="hamd-visit-2" type="button" aria-label="第 2 次，實驗中" aria-pressed="false">2</button>
+                <button class="visit-button" id="hamd-visit-3" type="button" aria-label="第 3 次，後測" aria-pressed="false">3</button>
+                <button class="visit-button" id="hamd-visit-4" type="button" aria-label="第 4 次" aria-pressed="false">4</button>
+                <button class="visit-button" id="hamd-visit-5" type="button" aria-label="第 5 次" aria-pressed="false">5</button>
+              </div>
+              <input name="visitNumber" type="hidden" value="">
+              <div class="study-group-picker" role="group" aria-label="研究組別"><span>研究組別</span><div class="study-group-options">
+                <button class="study-group-button" type="button" data-study-group="對照組" aria-pressed="false">對照組</button>
+                <button class="study-group-button" type="button" data-study-group="實驗組" aria-pressed="false">實驗組</button>
+                <button class="study-group-button" type="button" data-study-group="憂鬱組" aria-pressed="false">憂鬱組</button>
+              </div><input name="studyGroup" type="hidden" value=""></div>
+            </div>
+          </div>
+        </section>
+        <div class="hamd-intro">
+          <h2>過去一週的情況</h2>
+          <p>請由評分者依訪談、觀察及附檔的評分說明，為每題選一個分數。第 16 題先選擇 A 或 B 評分方式；兩者只計其中一個。</p>
+        </div>
+        <div id="hamd-questions"></div>
+        <div class="hamd-actions">
+          <button class="button primary" type="submit">計算總分</button>
+          <button class="button secondary" type="reset" id="hamd-reset-btn">清除填答，填下一位</button>
+          <button class="button primary" type="button" id="hamd-export-btn" disabled>匯出 Excel</button>
+          <button class="button secondary" type="button" id="hamd-pdf-btn" disabled>輸出表單</button>
+        </div>
+        <p class="save-hint">按「計算總分」會同時記錄填答；修改後再按一次會更新同一筆。填下一位前請按「清除填答，填下一位」。</p>
+        <p class="save-feedback" id="hamd-save-feedback" role="status" aria-live="polite"></p>
+        <div class="next-scale-row"><a class="next-scale-link" href="CBI.html" aria-label="前往 CBI量表">CBI量表 <span class="next-scale-arrow" aria-hidden="true">→</span></a></div>
+      </form>
+
+      <aside class="card hamd-result" id="hamd-result" aria-live="polite" hidden>
+        <div class="result-heading"><span class="badge">計算結果</span><span>HAMD</span></div>
+        <div class="total"><strong id="hamd-total">—</strong><span>分</span></div>
+      </aside>
+    </main>
+
+    <section class="card records-card hamd-records" aria-labelledby="hamd-records-title">
+      <div class="records-head">
+        <div><h2 id="hamd-records-title">已儲存 HAMD 紀錄：<span id="hamd-record-count">0</span> 筆</h2><p>點擊藍色患者編號可回看與更新；每筆紀錄可個別輸出 Excel 或 PDF。「寄送當前全量表資料」會寄送目前瀏覽器已記錄的個人資料表、HAMD、PSQI，不包含 CBI。</p></div>
+        <div class="hamd-record-tools">
+          <button class="button primary" type="button" id="mail-send-btn" hidden>寄送至信箱</button>
+          <button class="button secondary" type="button" id="mail-send-current-btn" hidden>寄送當前全量表資料</button>
+          <button class="button danger" type="button" id="hamd-clear-records-btn" disabled>清除全部紀錄</button>
+        </div>
+      </div>
+      <p id="mail-send-status" class="record-status" role="status" aria-live="polite" hidden></p>
+      <p id="hamd-record-status" class="record-status" role="status" aria-live="polite"></p>
+      <div id="hamd-record-list" class="record-list"></div>
+    </section>
+
+    <footer>中國醫藥大學北港附設醫院 穿戴式科技與高齡醫學實驗室</footer>
+  </div>
+  <dialog id="mail-send-dialog" class="mail-send-dialog" aria-labelledby="mail-send-title">
+    <form id="mail-send-form">
+      <h2 id="mail-send-title">寄送量表資料</h2>
+      <p>每次寄送請填寫收件 Email。資料會以 Excel 與 PDF 附件寄出。</p>
+      <label for="mail-recipient">收件 Email</label>
+      <input id="mail-recipient" type="email" autocomplete="off" required>
+      <p id="mail-send-error" class="record-status" role="alert"></p>
+      <div class="mail-send-actions">
+        <button class="button secondary" type="button" id="mail-send-cancel">取消</button>
+        <button class="button primary" type="submit" id="mail-send-submit">確認寄送</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
