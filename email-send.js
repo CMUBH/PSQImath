@@ -1,6 +1,6 @@
 "use strict";
 
-const MAIL_ENDPOINT = "https://script.google.com/macros/s/AKfycbxYFdElYRxWVAHV_IAmBgfhWpfSJ7TqT-aCAEO2L7YRwMpHy7s1IY9Eev6NGyXo3LX7/exec"; // 填入 Google Apps Script 網頁應用程式網址（結尾為 /exec）。
+const MAIL_ENDPOINT = "https://script.google.com/macros/s/AKfycbzAA_Q56S2fQXSRgNyJE2rwIzmQSEzXgldAsrI1tkwN6HGlScCQC87QoKW963JyzfSm/exec"; // 填入 Google Apps Script 網頁應用程式網址（結尾為 /exec）。
 
 const mailPsqiHeaders = [
   "Date", "ID", "研究組別", "Time", "1", "2a", "2b", "3", "4",
